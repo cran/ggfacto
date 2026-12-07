@@ -30,4 +30,9 @@ The frames share one copy of the JavaScript, which the document itself ships. Op
 \code{"<name>_files"}. If it is wrong the frames say so rather than coming out blank.
 
 Unset (the default), the option changes nothing and the widget is embedded inline.
+
+The 3D scenes of \link{ggmca_3d} and \link{ggpca_3d} wait for the reader: in place of their
+frame, the document shows a button, "Show the 3D view", in a box that already has the graph's
+size. The scene, a WebGL context that weighs on an integrated graphics card, is created only
+when the button is pressed, so a page with several scenes loads none of them unasked.
 }

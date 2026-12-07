@@ -271,7 +271,7 @@ ggmca_initial_dims <- function(res.mca, data, proj_just = c(1.5, 2),
           dplyr::slice(1) |>
           dplyr::ungroup(),
         ggplot2::aes(x = .data$mean_x2, y = .data$mean_x1),
-        label = "Mean point (weighted barycenter)",
+        label = with_gda_lang(NULL, function(lg) gettext("Mean point (weighted barycenter)")),
         nudge_y = 0.06, size = 5, color = "black"
       ) +
       ggplot2::geom_text(
@@ -285,7 +285,7 @@ ggmca_initial_dims <- function(res.mca, data, proj_just = c(1.5, 2),
       ) +
       ggplot2::geom_label(
         ggplot2::aes(label = paste0(round(.data$freq*100), "%",
-                                    "( n=", .data$n, ")")),
+                                    " (n=", .data$n, ")")),
         hjust = 0, nudge_x = 0.035, size = 4,
         fontface = "bold"
       ) +

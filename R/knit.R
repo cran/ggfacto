@@ -1,7 +1,8 @@
 # PURPOSE: The seams between ggfacto's graphs and knitr: a widget's payload kept out of the markdown
 #   pandoc has to read, and a static graph drawn at its own aspect ratio.
 # ROLE: as_ggfacto_widget() tags every widget the package returns; knit_print.ggfacto_widget()
-#   writes it to its own file and emits an <iframe> instead, when the document asks for it.
+#   writes it to its own file and emits an <iframe> instead, when the document asks for it (a 3D
+#   scene's frame waits behind a button: widget_iframe()).
 #   knit_print.ggfacto_plot() draws a ggfacto ggplot at the chunk's width and its own height.
 #   fill_page() makes a standalone widget page fill its window or frame, for these pages and for
 #   ggi(savewidget = TRUE).
@@ -44,16 +45,23 @@
 #'
 #' Unset (the default), the option changes nothing and the widget is embedded inline.
 #'
+#' The 3D scenes of \link{ggmca_3d} and \link{ggpca_3d} wait for the reader: in place of their
+#' frame, the document shows a button, "Show the 3D view", in a box that already has the graph's
+#' size. The scene, a WebGL context that weighs on an integrated graphics card, is created only
+#' when the button is pressed, so a page with several scenes loads none of them unasked.
+#'
 #' @name ggfacto_widget
 NULL
 
 
 # Tag a widget so knit_print.ggfacto_widget() can find it, and record the aspect ratio its
 # producer resolved. `ratio` is height/width; NULL when the producer has no opinion (the 3D
-# plotly graphs), in which case the chunk's fig.* options decide.
-as_ggfacto_widget <- function(widget, ratio = NULL) {
+# plotly graphs), in which case the chunk's fig.* options decide. `on_click = TRUE` asks
+# widget_iframe() for a frame that loads only when the reader presses a button (the 3D scenes).
+as_ggfacto_widget <- function(widget, ratio = NULL, on_click = FALSE) {
   if (!is.null(ratio) && (!is.finite(ratio) || ratio <= 0)) ratio <- NULL
   attr(widget, "ggfacto_ratio") <- ratio
+  attr(widget, "ggfacto_on_click") <- if (isTRUE(on_click)) TRUE else NULL
 
   # WARNING: the tag goes AFTER the widget's own name class and BEFORE "htmlwidget". htmlwidgets
   # reads class(x)[1] to find the JavaScript binding, so prepending would silently strip the
@@ -216,11 +224,33 @@ widget_iframe <- function(x, src, label) {
   # column it sits in; a percentage is always deliberate.
   width <- knitr::opts_current$get("out.width")
   if (is.null(width) || !grepl("%$", paste0(width))) width <- "100%"
+  box <- paste0("width:", width, "; max-width:100%; aspect-ratio:1/", format(ratio, digits = 6),
+                "; border:0; display:block;")
 
+  if (!isTRUE(attr(x, "ggfacto_on_click", exact = TRUE))) {
+    return(paste0("<iframe src=\"", src, "\" title=\"", label, "\" loading=\"lazy\" ",
+                  "style=\"", box, "\"></iframe>"))
+  }
+
+  # DESIGN: a 3D scene is a WebGL context, heavy on an integrated GPU, and `loading="lazy"` still
+  # loads it as soon as it nears the screen. So the frame is written WITHOUT a `src`: its address
+  # waits in `data-src`, and the button copies it over, so the scene exists only if the reader
+  # asks for it. The box keeps the graph's ratio meanwhile, so nothing below it moves. The script
+  # is an inline `onclick`: the document needs no JavaScript of ours, and one button can never
+  # reach another frame.
+  label_button <- with_gda_lang(NULL, function(lg) gettext("Show the 3D view"))
   paste0(
-    "<iframe src=\"", src, "\" title=\"", label, "\" loading=\"lazy\" ",
-    "style=\"width:", width, "; max-width:100%; aspect-ratio:1/",
-    format(ratio, digits = 6), "; border:0; display:block;\"></iframe>"
+    "<div class=\"ggfacto-on-click\" style=\"", box, " position:relative; box-sizing:border-box;",
+    " outline:1px dashed rgba(128,128,128,0.6); outline-offset:-1px;\">",
+    "<iframe data-src=\"", src, "\" title=\"", label, "\" ",
+    "style=\"width:100%; height:100%; border:0; display:none;\"></iframe>",
+    "<button type=\"button\" class=\"ggfacto-on-click-button\" ",
+    "style=\"position:absolute; inset:0; margin:auto; width:max-content; height:max-content;",
+    " padding:0.6em 1.2em; font:inherit; cursor:pointer;\" ",
+    "onclick=\"var b=this.parentNode, f=b.querySelector('iframe');",
+    " f.src=f.getAttribute('data-src'); f.style.display='block';",
+    " b.style.outline='none'; this.remove(); f.focus();\">",
+    label_button, "</button></div>"
   )
 }
 

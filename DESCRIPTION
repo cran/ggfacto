@@ -1,6 +1,6 @@
 Package: ggfacto
 Title: Graphs for Correspondence Analysis
-Version: 0.5.0
+Version: 0.5.1
 Authors@R: c(
     person(given = "Brice",
            family = "Nocenti",
@@ -33,22 +33,23 @@ BugReports: https://github.com/BriceNocenti/ggfacto/issues
 License: GPL (>= 3)
 Encoding: UTF-8
 Imports: FactoMineR (>= 2.0.0), ggiraph (>= 0.9.6), htmltools (>=
-        0.5.0), ggplot2 (>= 4.0.0), dplyr (>= 1.0.0), forcats (>=
-        0.5.0), purrr (>= 0.3.0), rlang (>= 0.4.10), tibble (>= 3.0.0),
-        tidyr (>= 1.0.0), tidyselect (>= 1.1.0), vctrs (>= 0.3.0),
-        ggrepel (>= 0.9.0), fastcluster (>= 1.2.3), gdtools (>= 0.5.0),
-        tabxplor (>= 2.0.1), withr (>= 2.0.0), magrittr (>= 1.5.0),
-        grDevices (>= 4.0.0), graphics (>= 4.0.0), stats (>= 4.0.0),
+        0.5.0), htmlwidgets (>= 1.4.0), ggplot2 (>= 4.0.0), dplyr (>=
+        1.0.0), forcats (>= 0.5.0), purrr (>= 0.3.0), rlang (>=
+        0.4.10), tibble (>= 3.0.0), tidyr (>= 1.0.0), tidyselect (>=
+        1.1.0), vctrs (>= 0.3.0), ggrepel (>= 0.9.0), fastcluster (>=
+        1.2.3), gdtools (>= 0.5.0), tabxplor (>= 2.0.1), withr (>=
+        2.0.0), magrittr (>= 1.5.0), grDevices (>= 4.0.0), graphics (>=
+        4.0.0), stats (>= 4.0.0), tools (>= 4.0.0), utils (>= 4.0.0),
         scales (>= 1.1.0)
-Suggests: GDAtools (>= 2.0), htmlwidgets (>= 1.4.0), knitr (>= 1.30),
-        rmarkdown (>= 2.0), plotly (>= 4.1.0), testthat (>= 3.0.0)
+Suggests: GDAtools (>= 2.0), knitr (>= 1.30), rmarkdown (>= 2.0),
+        plotly (>= 4.1.0), testthat (>= 3.0.0)
 Depends: R (>= 4.3.0)
 Config/testthat/edition: 3
 Config/Needs/website: pkgdown, BriceNocenti/txtheme
 Config/potools/style: explicit
 Config/roxygen2/version: 8.0.0
 NeedsCompilation: no
-Packaged: 2026-12-04 18:49:02 UTC; dev1
+Packaged: 2026-12-07 20:33:11 UTC; dev1
 Author: Brice Nocenti [aut, cre],
   Francois Husson [ctb, cph] (the cut rule and tree plot of
     hierarchical_clust(), after 'FactoMineR' HCPC()),
@@ -58,4 +59,4 @@ Author: Brice Nocenti [aut, cre],
     hierarchical_clust(), after 'FactoMineR' HCPC())
 Maintainer: Brice Nocenti <brice.nocenti@gmail.com>
 Repository: CRAN
-Date/Publication: 2026-12-04 19:10:02 UTC
+Date/Publication: 2026-12-07 22:30:09 UTC

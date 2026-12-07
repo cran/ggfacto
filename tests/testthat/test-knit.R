@@ -93,6 +93,41 @@ test_that("without the option, nothing changes and the widget stays inline", {
 })
 
 
+test_that("a 3D scene waits behind a button: its frame has no src until the reader asks", {
+  # The failure is silent: a frame with a src loads its WebGL scene on its own, and a page with
+  # three of them weighs on an integrated graphics card before anyone has looked.
+  skip_if_not_installed("knitr")
+  withr::local_options(ggfacto.lang = "en")
+  scene <- as_ggfacto_widget(structure(list(), class = c("plotly", "htmlwidget")),
+                             on_click = TRUE)
+  html <- widget_iframe(scene, src = "f/widget_x.html", label = "x")
+
+  expect_match(html, "<button type=\"button\"", fixed = TRUE)
+  expect_match(html, "data-src=\"f/widget_x.html\"", fixed = TRUE)
+  expect_false(grepl(" src=\"", html, fixed = TRUE))
+  expect_false(grepl("loading=\"lazy\"", html, fixed = TRUE))
+  expect_match(html, ">Show the 3D view</button>", fixed = TRUE)
+  # the box keeps the graph's place, so nothing below it moves when the scene comes in
+  expect_match(html, "aspect-ratio:1/", fixed = TRUE)
+
+  # every other widget keeps its frame, loaded lazily as before
+  graph <- as_ggfacto_widget(structure(list(), class = c("girafe", "htmlwidget")), ratio = 0.5)
+  html2 <- widget_iframe(graph, src = "f/widget_y.html", label = "y")
+  expect_match(html2, "<iframe src=\"f/widget_y.html\"", fixed = TRUE)
+  expect_match(html2, "loading=\"lazy\"", fixed = TRUE)
+  expect_false(grepl("<button", html2, fixed = TRUE))
+})
+
+test_that("the 3D button speaks French", {
+  skip_if_not_installed("knitr")
+  skip_if_no_gettext()
+  withr::local_options(ggfacto.lang = "fr")
+  scene <- as_ggfacto_widget(structure(list(), class = c("plotly", "htmlwidget")),
+                             on_click = TRUE)
+  expect_match(widget_iframe(scene, src = "w.html", label = "x"),
+               ">Afficher la vue 3D</button>", fixed = TRUE)
+})
+
 test_that("an unlabelled chunk is refused rather than given a name that drifts", {
   # knitr's unnamed-chunk-N shifts as soon as a chunk is added above it, which would silently
   # rename every widget file downstream of the edit.
